@@ -29,10 +29,6 @@ export function comSeries(exercicio) {
   return { nome, series: Array.from({ length: total }, () => ({ reps: reps || '', carga: carga || '' })) };
 }
 
-// "12 × 40 kg · 10 × 45 kg"
-export const textoSeries = (series) =>
-  series.map((s) => `${s.reps || '?'} × ${s.carga ? `${s.carga} kg` : 'sem carga'}`).join(' · ');
-
 // Maior carga de um exercício em cada data, em ordem cronológica.
 export function historicoCarga(treinos, nome) {
   const porData = {};
@@ -55,6 +51,20 @@ export function ultimoRegistro(treinos, nome) {
   }
   return null;
 }
+
+// Segunda a domingo da semana da data de referência, marcando os dias com treino.
+export function semanaDe(treinos, referencia) {
+  const inicio = somarDias(referencia, -((paraData(referencia).getDay() + 6) % 7));
+  const feitos = new Set(treinos.map((t) => t.data));
+  return Array.from({ length: 7 }, (_, i) => {
+    const data = somarDias(inicio, i);
+    return { data, treinou: feitos.has(data), hoje: data === referencia };
+  });
+}
+
+// Volume levantado: soma de repetições × carga.
+export const volume = (exercicios) =>
+  exercicios.reduce((total, e) => total + e.series.reduce((s, x) => s + numero(x.reps) * numero(x.carga), 0), 0);
 
 // Treinos (dias distintos) desde a segunda-feira da semana da data de referência.
 export function diasNaSemana(treinos, referencia) {

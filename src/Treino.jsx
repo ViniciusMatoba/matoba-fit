@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { Calendar, Check, MapPin, Minus, Plus, Trash2, X, Dumbbell, HeartPulse } from 'lucide-react';
 import { TIPOS, EXERCICIOS, CARDIOS } from './dados';
-import { hoje, numero, distanciaKm, ultimoRegistro, dataBR } from './calculos';
+import { hoje, numero, distanciaKm, ultimoRegistro, dataBR, semanaDe, volume } from './calculos';
 
 const vazio = (dados) => ({
   data: hoje(),
@@ -61,17 +62,41 @@ export default function Treino({ dados, onSalvar }) {
     onSalvar({ ...form, id: `t-${Date.now()}`, academia, cardios });
     setForm({ ...vazio(dados), academia });
     setNovaAcademia(null);
-    setAviso(`Treino de ${dataBR(form.data)} salvo.`);
+    const total = volume(form.exercicios);
+    setAviso(`Treino de ${dataBR(form.data)} salvo.${total ? ` Volume: ${total.toLocaleString('pt-BR')} kg.` : ''}`);
   };
+
+  const semana = semanaDe(dados.treinos, hoje());
+  const feitos = semana.filter((d) => d.treinou).length;
+  const passoCarga = (i, j, delta) => {
+    const atual = numero(form.exercicios[i].series[j].carga);
+    mudarSerie(i, j, 'carga', String(Math.max(0, atual + delta)).replace('.', ','));
+  };
+  const temConteudo = form.exercicios.length > 0 || form.cardios.length > 0;
 
   return (
     <>
+      <section className="semana">
+        <div className="linha">
+          <span>Sua semana</span>
+          <strong>{feitos} {feitos === 1 ? 'treino' : 'treinos'}</strong>
+        </div>
+        <div className="dias">
+          {semana.map((d, i) => (
+            <div key={d.data} className={`dia${d.treinou ? ' feito' : ''}${d.hoje ? ' hoje' : ''}`} aria-label={`${dataBR(d.data)}: ${d.treinou ? 'treinou' : 'sem treino'}`}>
+              <span>{'STQQSSD'[i]}</span>
+              <b>{d.treinou ? <Check size={16} strokeWidth={3} /> : Number(d.data.slice(8))}</b>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section className="card">
-        <label>Data
+        <label><span><Calendar size={14} /> Data</span>
           <input type="date" value={form.data} max={hoje()} onChange={(e) => mudar({ data: e.target.value })} />
         </label>
         {novaAcademia === null ? (
-          <label>Academia
+          <label><span><MapPin size={14} /> Academia</span>
             <select value={form.academia} onChange={(e) => (e.target.value === '+' ? setNovaAcademia('') : mudar({ academia: e.target.value }))}>
               <option value="">Não informada</option>
               {dados.academias.map((a) => <option key={a}>{a}</option>)}
@@ -79,76 +104,83 @@ export default function Treino({ dados, onSalvar }) {
             </select>
           </label>
         ) : (
-          <label>Nome da academia
+          <label><span><MapPin size={14} /> Nome da academia</span>
             <input autoFocus value={novaAcademia} onChange={(e) => setNovaAcademia(e.target.value)} />
           </label>
         )}
       </section>
 
-      <section className="card">
-        <h2>Tipo de treino</h2>
-        <div className="chips">
-          {TIPOS.map((t) => (
-            <button key={t} className={form.tipos.includes(t) ? 'chip ativo' : 'chip'} aria-pressed={form.tipos.includes(t)} onClick={() => alternarTipo(t)}>{t}</button>
+      <h2 className="titulo">O que vai treinar?</h2>
+      <div className="tipos">
+        {TIPOS.map((t) => (
+          <button key={t} className={form.tipos.includes(t) ? 'tipo ativo' : 'tipo'} aria-pressed={form.tipos.includes(t)} onClick={() => alternarTipo(t)}>{t}</button>
+        ))}
+      </div>
+
+      <h2 className="titulo"><Dumbbell size={17} /> Exercícios</h2>
+      {form.exercicios.map((e, i) => (
+        <section className="card" key={e.nome}>
+          <div className="linha">
+            <strong className="nome">{e.nome}</strong>
+            <button className="icone" aria-label={`Remover ${e.nome}`} onClick={() => remover('exercicios', i)}><Trash2 size={17} /></button>
+          </div>
+          <div className="serie cabecalho"><span>Série</span><span>Reps</span><span>Carga (kg)</span><span /></div>
+          {e.series.map((s, j) => (
+            <div className="serie" key={j}>
+              <b className="numero">{j + 1}</b>
+              <input aria-label={`Repetições da série ${j + 1}`} inputMode="numeric" value={s.reps} onFocus={(ev) => ev.target.select()} onChange={(ev) => mudarSerie(i, j, 'reps', ev.target.value)} />
+              <div className="passo">
+                <button aria-label={`Diminuir carga da série ${j + 1}`} onClick={() => passoCarga(i, j, -1)}><Minus size={16} /></button>
+                <input aria-label={`Carga da série ${j + 1} em kg`} inputMode="decimal" placeholder="0" value={s.carga} onFocus={(ev) => ev.target.select()} onChange={(ev) => mudarSerie(i, j, 'carga', ev.target.value)} />
+                <button aria-label={`Aumentar carga da série ${j + 1}`} onClick={() => passoCarga(i, j, 1)}><Plus size={16} /></button>
+              </div>
+              <button className="icone" aria-label={`Remover a série ${j + 1} de ${e.nome}`} disabled={e.series.length === 1} onClick={() => mudarItem('exercicios', i, { series: e.series.filter((_, k) => k !== j) })}><X size={16} /></button>
+            </div>
           ))}
-        </div>
-      </section>
+          <button className="suave" onClick={() => mudarItem('exercicios', i, { series: [...e.series, { ...e.series[e.series.length - 1] }] })}><Plus size={15} /> Adicionar série</button>
+        </section>
+      ))}
 
       <section className="card">
-        <h2>Exercícios</h2>
-        {form.exercicios.map((e, i) => (
-          <div className="item" key={e.nome}>
-            <div className="linha">
-              <strong>{e.nome}</strong>
-              <button className="link" onClick={() => remover('exercicios', i)}>Remover</button>
+        {form.tipos.length === 0
+          ? <p className="fraco">Escolha o tipo de treino acima para ver os exercícios.</p>
+          : (
+            <div className="chips">
+              {sugestoes.map((n) => <button key={n} className="chip" onClick={() => adicionarExercicio(n)}><Plus size={14} /> {n}</button>)}
             </div>
-            {e.series.map((s, j) => (
-              <div className="serie" key={j}>
-                <span className="fraco">{j + 1}ª</span>
-                <label>Repetições<input inputMode="numeric" value={s.reps} onFocus={(ev) => ev.target.select()} onChange={(ev) => mudarSerie(i, j, 'reps', ev.target.value)} /></label>
-                <label>Carga (kg)<input inputMode="decimal" value={s.carga} onFocus={(ev) => ev.target.select()} onChange={(ev) => mudarSerie(i, j, 'carga', ev.target.value)} /></label>
-                <button className="link" aria-label={`Remover a ${j + 1}ª série de ${e.nome}`} disabled={e.series.length === 1} onClick={() => mudarItem('exercicios', i, { series: e.series.filter((_, k) => k !== j) })}>✕</button>
-              </div>
-            ))}
-            <button className="secundario" onClick={() => mudarItem('exercicios', i, { series: [...e.series, { ...e.series[e.series.length - 1] }] })}>+ Série</button>
-          </div>
-        ))}
-        {form.tipos.length === 0 && <p className="fraco">Marque o tipo de treino para ver os exercícios.</p>}
-        <div className="chips">
-          {sugestoes.map((n) => <button key={n} className="chip" onClick={() => adicionarExercicio(n)}>+ {n}</button>)}
-        </div>
+          )}
         <div className="linha">
           <input placeholder="Outro exercício" value={outro} onChange={(e) => setOutro(e.target.value)} />
           <button className="secundario" onClick={() => { adicionarExercicio(outro.trim()); setOutro(''); }}>Adicionar</button>
         </div>
       </section>
 
-      <section className="card">
-        <h2>Cardio</h2>
-        {form.cardios.map((c, i) => (
-          <div className="item" key={i}>
-            <div className="linha">
-              <select aria-label="Tipo de cardio" value={c.tipo} onChange={(e) => mudarItem('cardios', i, { tipo: e.target.value })}>
-                {CARDIOS.map((x) => <option key={x}>{x}</option>)}
-              </select>
-              <button className="link" onClick={() => remover('cardios', i)}>Remover</button>
-            </div>
-            <div className="tres">
-              <label>Tempo (min)<input inputMode="numeric" value={c.minutos} onChange={(e) => mudarItem('cardios', i, { minutos: e.target.value })} /></label>
-              {c.tipo === 'Esteira' && (
-                <>
-                  <label>Veloc. (km/h)<input inputMode="decimal" value={c.velocidade} onChange={(e) => mudarItem('cardios', i, { velocidade: e.target.value })} /></label>
-                  <div className="calculado">Distância<strong>{distanciaKm(c.minutos, c.velocidade).toLocaleString('pt-BR')} km</strong></div>
-                </>
-              )}
-            </div>
+      <h2 className="titulo"><HeartPulse size={17} /> Cardio</h2>
+      {form.cardios.map((c, i) => (
+        <section className="card" key={i}>
+          <div className="linha">
+            <select aria-label="Tipo de cardio" value={c.tipo} onChange={(e) => mudarItem('cardios', i, { tipo: e.target.value })}>
+              {CARDIOS.map((x) => <option key={x}>{x}</option>)}
+            </select>
+            <button className="icone" aria-label="Remover cardio" onClick={() => remover('cardios', i)}><Trash2 size={17} /></button>
           </div>
-        ))}
-        <button className="secundario" onClick={() => mudar({ cardios: [...form.cardios, { tipo: 'Esteira', minutos: '', velocidade: '' }] })}>+ Adicionar cardio</button>
-      </section>
+          <div className="tres">
+            <label>Tempo (min)<input inputMode="numeric" value={c.minutos} onChange={(e) => mudarItem('cardios', i, { minutos: e.target.value })} /></label>
+            {c.tipo === 'Esteira' && (
+              <>
+                <label>Veloc. (km/h)<input inputMode="decimal" value={c.velocidade} onChange={(e) => mudarItem('cardios', i, { velocidade: e.target.value })} /></label>
+                <div className="calculado">Distância<strong>{distanciaKm(c.minutos, c.velocidade).toLocaleString('pt-BR')} km</strong></div>
+              </>
+            )}
+          </div>
+        </section>
+      ))}
+      <button className="suave largo" onClick={() => mudar({ cardios: [...form.cardios, { tipo: 'Esteira', minutos: '', velocidade: '' }] })}><Plus size={15} /> Adicionar cardio</button>
 
-      {aviso && <p className="aviso" role="status">{aviso}</p>}
-      <button className="principal" onClick={salvarTreino}>Salvar treino</button>
+      <div className={temConteudo ? 'salvar fixo' : 'salvar'}>
+        {aviso && <p className="aviso" role="status">{aviso}</p>}
+        <button className="principal" onClick={salvarTreino}><Check size={18} /> Salvar treino</button>
+      </div>
     </>
   );
 }

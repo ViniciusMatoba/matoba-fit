@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { distanciaKm, comSeries, textoSeries, historicoCarga, ultimoRegistro, diasNaSemana, projetar, somarDias } from './calculos';
+import { distanciaKm, comSeries, semanaDe, volume, historicoCarga, ultimoRegistro, diasNaSemana, projetar, somarDias } from './calculos';
 
 const pontos = (valores, inicio = '2026-10-01') =>
   valores.map((valor, i) => ({ data: somarDias(inicio, i * 7), valor }));
@@ -27,7 +27,18 @@ describe('calculos', () => {
     const novo = comSeries({ nome: 'Supino', series: '3', reps: '12', carga: '40' });
     expect(novo.series).toEqual(Array(3).fill({ reps: '12', carga: '40' }));
     expect(comSeries(novo)).toBe(novo);
-    expect(textoSeries([{ reps: '12', carga: '40' }, { reps: '8', carga: '' }])).toBe('12 × 40 kg · 8 × sem carga');
+  });
+
+  it('monta a semana de segunda a domingo', () => {
+    const semana = semanaDe([{ data: '2026-12-21' }, { data: '2026-12-20' }], '2026-12-22');
+    expect(semana.map((d) => d.data)[0]).toBe('2026-12-21');
+    expect(semana[6].data).toBe('2026-12-27');
+    expect(semana.map((d) => d.treinou)).toEqual([true, false, false, false, false, false, false]);
+    expect(semana[1].hoje).toBe(true);
+  });
+
+  it('soma o volume, aceitando vírgula', () => {
+    expect(volume([{ series: [{ reps: '10', carga: '12,5' }, { reps: '8', carga: '' }] }])).toBe(125);
   });
 
   it('conta dias treinados a partir de segunda-feira', () => {

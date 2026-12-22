@@ -32,7 +32,7 @@ export function dadosExemplo() {
         exercicios: f.ex.map(([nome, inicial, passo]) => {
           const topo = inicial + passo * (7 - semana);
           return { nome, series: [['12', 0.8], ['10', 0.9], ['8', 1]].map(([reps, parte]) => (
-            { reps, carga: String(Math.round(topo * parte * 2) / 2) }
+            { reps, carga: String(Math.round(topo * parte * 2) / 2).replace('.', ',') }
           )) };
         }),
         cardios: i === 0 ? [{ tipo: 'Esteira', minutos: '20', velocidade: '6,5' }] : [],

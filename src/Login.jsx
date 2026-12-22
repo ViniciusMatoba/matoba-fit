@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup, signInWithRedirect } from 'firebase/auth';
 import { auth } from './firebase';
+import Marca from './Marca.jsx';
 
 const MENSAGENS = {
   'auth/invalid-credential': 'E-mail ou senha incorretos.',
@@ -36,8 +37,8 @@ export default function Login() {
 
   return (
     <>
-      <header><h1>Matoba <span>Fit</span></h1></header>
-      <main>
+      <main className="entrada">
+        <Marca grande />
         <form className="card" onSubmit={(e) => { e.preventDefault(); tentar(() => signInWithEmailAndPassword(auth, email, senha)); }}>
           <p className="fraco">Entre com a mesma conta do Matoba Finanças.</p>
           <label>E-mail<input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>

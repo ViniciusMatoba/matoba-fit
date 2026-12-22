@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { Dumbbell, History, TrendingUp, LogOut } from 'lucide-react';
+import Marca from './Marca.jsx';
 import Treino from './Treino.jsx';
 import Historico from './Historico.jsx';
 import Evolucao from './Evolucao.jsx';
@@ -7,7 +9,7 @@ import Login from './Login.jsx';
 import { auth, usaNuvem } from './firebase';
 import { useDadosLocais, useDadosNuvem } from './useDados';
 
-const ABAS = [['treino', 'Treino'], ['historico', 'Histórico'], ['evolucao', 'Evolução']];
+const ABAS = [['treino', 'Treino', Dumbbell], ['historico', 'Histórico', History], ['evolucao', 'Evolução', TrendingUp]];
 
 function Telas({ api, onSair }) {
   const { dados, erro, carregando } = api;
@@ -24,8 +26,8 @@ function Telas({ api, onSair }) {
   return (
     <>
       <header>
-        <h1>Matoba <span>Fit</span></h1>
-        {onSair && <button className="link" onClick={onSair}>Sair</button>}
+        <Marca />
+        {onSair && <button className="icone" aria-label="Sair da conta" title="Sair" onClick={() => window.confirm('Sair da conta? Isso também sai do Matoba Finanças neste navegador.') && onSair()}><LogOut size={19} /></button>}
       </header>
       <main>
         {erro && <p className="aviso" role="alert">{erro}</p>}
@@ -44,8 +46,10 @@ function Telas({ api, onSair }) {
         )}
       </main>
       <nav>
-        {ABAS.map(([id, nome]) => (
-          <button key={id} className={aba === id ? 'ativo' : ''} onClick={() => { setAba(id); window.scrollTo(0, 0); }}>{nome}</button>
+        {ABAS.map(([id, nome, Icone]) => (
+          <button key={id} className={aba === id ? 'ativo' : ''} aria-current={aba === id ? 'page' : undefined} onClick={() => { setAba(id); window.scrollTo(0, 0); }}>
+            <span><Icone size={20} /></span>{nome}
+          </button>
         ))}
       </nav>
     </>
