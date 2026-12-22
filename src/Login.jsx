@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup, signInWithRedirect } from 'firebase/auth';
 import { auth } from './firebase';
 import Marca from './Marca.jsx';
+import Versao from './Versao.jsx';
 
 const MENSAGENS = {
   'auth/invalid-credential': 'E-mail ou senha incorretos.',
@@ -47,6 +48,7 @@ export default function Login() {
           <button className="principal">Entrar</button>
           <button type="button" className="secundario" onClick={comGoogle}>Entrar com Google</button>
         </form>
+        <div className="centro"><Versao /></div>
       </main>
     </>
   );

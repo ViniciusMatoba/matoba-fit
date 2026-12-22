@@ -1,13 +1,23 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { APP_VERSION } from './src/version.js';
+
+// version.json: o app consulta para saber se está na versão mais recente.
+const arquivoDeVersao = {
+  name: 'arquivo-de-versao',
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version: APP_VERSION }) });
+  },
+};
 
 export default defineConfig({
   base: './',
   plugins: [
     react(),
+    arquivoDeVersao,
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       includeAssets: ['icon-180.png'],
       manifest: {
         name: 'Matoba Fit',

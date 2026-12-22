@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pencil, Plus } from 'lucide-react';
 import Popup from './Popup.jsx';
+import Selecao from './Selecao.jsx';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { historicoCarga, projetar, hoje, dataBR, numero } from './calculos';
 
@@ -74,9 +75,7 @@ export default function Evolucao({ dados, onPeso, onConfig }) {
         <h2>Maior carga por exercício</h2>
         {nome ? (
           <>
-            <select aria-label="Exercício" value={nome} onChange={(e) => setEscolhido(e.target.value)}>
-              {nomes.map((n) => <option key={n}>{n}</option>)}
-            </select>
+            <Selecao titulo="Exercício" opcoes={nomes} valor={nome} onEscolher={setEscolhido} />
             <Numeros pontos={carga} melhor />
             <Grafico pontos={carga} cor="#6366F1" />
             {campo('Meta de carga', dados.metas[nome], () => setPopup('carga'))}

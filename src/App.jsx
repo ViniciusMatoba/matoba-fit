@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { Dumbbell, History, TrendingUp, LogOut } from 'lucide-react';
 import Marca from './Marca.jsx';
+import Versao from './Versao.jsx';
 import Treino from './Treino.jsx';
 import Historico from './Historico.jsx';
 import Evolucao from './Evolucao.jsx';
@@ -27,7 +28,9 @@ function Telas({ api, onSair }) {
     <>
       <header>
         <Marca />
+        <div className="acoes">
         {onSair && <button className="icone" aria-label="Sair da conta" title="Sair" onClick={() => window.confirm('Sair da conta? Isso também sai do Matoba Finanças neste navegador.') && onSair()}><LogOut size={19} /></button>}
+        </div>
       </header>
       <main>
         {erro && <p className="aviso" role="alert">{erro}</p>}
@@ -51,6 +54,7 @@ function Telas({ api, onSair }) {
             <span><Icone size={20} /></span>{nome}
           </button>
         ))}
+        <div className="rodape"><Versao /></div>
       </nav>
     </>
   );

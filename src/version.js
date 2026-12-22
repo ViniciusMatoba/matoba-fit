@@ -1,0 +1,31 @@
+// Fonte única da versão e do histórico. A cada mudança: novo bloco no topo,
+// mesma versão no package.json. O build gera o version.json a partir daqui.
+export const CHANGELOG = [
+  {
+    version: '1.2.0',
+    date: '22/12/2026',
+    changes: [
+      'Listas de escolha (academia, cardio e exercício) abrem dentro do app, no lugar do menu do celular.',
+      'Número da versão no rodapé do app, com o histórico de mudanças.',
+      'Aviso quando há versão nova, com o botão Atualizar (o app não recarrega sozinho no meio do treino).',
+    ],
+  },
+  {
+    version: '1.1.1',
+    date: '22/12/2026',
+    changes: ['Janela com OK e Cancelar para digitar academia, exercício, peso e metas.'],
+  },
+  {
+    version: '1.1.0',
+    date: '22/12/2026',
+    changes: ['Novo visual: resumo da semana, tipos de treino em grade, séries em tabela com − e +, ícones e gráficos.'],
+  },
+  {
+    version: '1.0.0',
+    date: '22/12/2026',
+    changes: ['Primeira versão: treinos com carga por série, cardio, histórico, evolução, login do Matoba Finanças e instalação no celular.'],
+  },
+];
+
+export const APP_VERSION = CHANGELOG[0].version;
+export const APP_VERSION_DATE = CHANGELOG[0].date;

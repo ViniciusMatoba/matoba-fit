@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Popup from './Popup.jsx';
+import Selecao from './Selecao.jsx';
 import { Calendar, Check, MapPin, Minus, Plus, Trash2, X, Dumbbell, HeartPulse } from 'lucide-react';
 import { TIPOS, EXERCICIOS, CARDIOS } from './dados';
 import { hoje, numero, distanciaKm, ultimoRegistro, dataBR, semanaDe, volume } from './calculos';
@@ -94,13 +95,11 @@ export default function Treino({ dados, onSalvar, onAcademia }) {
         <label><span><Calendar size={14} /> Data</span>
           <input type="date" value={form.data} max={hoje()} onChange={(e) => mudar({ data: e.target.value })} />
         </label>
-        <label><span><MapPin size={14} /> Academia</span>
-          <select value={form.academia} onChange={(e) => (e.target.value === '+' ? setPopup('academia') : mudar({ academia: e.target.value }))}>
-            <option value="">Não informada</option>
-            {[...new Set([...dados.academias, form.academia].filter(Boolean))].map((a) => <option key={a}>{a}</option>)}
-            <option value="+">+ Cadastrar outra</option>
-          </select>
-        </label>
+        <div className="campo-rotulo">
+          <span><MapPin size={14} /> Academia</span>
+          <Selecao titulo="Academia" valor={form.academia} onEscolher={(a) => mudar({ academia: a })} novo="Cadastrar outra" onNovo={() => setPopup('academia')}
+            opcoes={[{ valor: '', texto: 'Não informada' }, ...[...new Set([...dados.academias, form.academia].filter(Boolean))].map((a) => ({ valor: a, texto: a }))]} />
+        </div>
         <button className="suave" onClick={() => setPopup('academia')}><Plus size={15} /> Cadastrar academia</button>
       </section>
 
@@ -150,9 +149,7 @@ export default function Treino({ dados, onSalvar, onAcademia }) {
       {form.cardios.map((c, i) => (
         <section className="card" key={i}>
           <div className="linha">
-            <select aria-label="Tipo de cardio" value={c.tipo} onChange={(e) => mudarItem('cardios', i, { tipo: e.target.value })}>
-              {CARDIOS.map((x) => <option key={x}>{x}</option>)}
-            </select>
+            <Selecao titulo="Tipo de cardio" opcoes={CARDIOS} valor={c.tipo} onEscolher={(tipo) => mudarItem('cardios', i, { tipo })} />
             <button className="icone" aria-label="Remover cardio" onClick={() => remover('cardios', i)}><Trash2 size={17} /></button>
           </div>
           <div className="tres">
