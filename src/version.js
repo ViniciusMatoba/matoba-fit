@@ -2,6 +2,14 @@
 // mesma versão no package.json. O build gera o version.json a partir daqui.
 export const CHANGELOG = [
   {
+    version: '1.3.0',
+    date: '22/12/2026',
+    changes: [
+      'Login: caixa "Lembrar meu login" (continua conectado, preenche o e-mail e pede ao celular para salvar a senha).',
+      'Correção: o celular podia ficar preso na versão antiga. Agora a versão nova é baixada e a faixa Atualizar aparece.',
+    ],
+  },
+  {
     version: '1.2.0',
     date: '22/12/2026',
     changes: [

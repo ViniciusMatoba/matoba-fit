@@ -17,7 +17,10 @@ export default defineConfig({
     react(),
     arquivoDeVersao,
     VitePWA({
-      registerType: 'prompt',
+      // A versão nova assume assim que é baixada; quem decide quando recarregar é a pessoa,
+      // pela faixa "Atualizar" (ver src/Versao.jsx). O registro é feito em src/main.jsx.
+      injectRegister: false,
+      workbox: { skipWaiting: true, clientsClaim: true },
       includeAssets: ['icon-180.png'],
       manifest: {
         name: 'Matoba Fit',

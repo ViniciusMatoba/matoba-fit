@@ -25,4 +25,6 @@ Regra: patch = correção; minor = função nova; major = mudança grande ou inc
 
 - Mesmo projeto Firebase do Matoba Finanças. As regras do banco ficam SÓ em
   `../matobafinancias-main/firestore.rules` (ver `regras-firestore.txt`). Não criar `firebase.json` aqui.
-- O app não recarrega sozinho ao atualizar (`registerType: 'prompt'`), para não perder um treino em preenchimento.
+- O app não recarrega sozinho: o service worker novo assume na hora (`skipWaiting`) e a faixa "Atualizar"
+  (comparando com `version.json`) deixa a pessoa escolher quando recarregar. Não voltar a deixar o service
+  worker em espera: na v1.2.0 isso prendeu o celular na versão antiga.

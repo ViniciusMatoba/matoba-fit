@@ -121,6 +121,9 @@ nav .rodape button { flex-direction: row; font-size: 11px; font-weight: 400; pad
 .opcoes button[aria-selected='true'] { border-color: var(--primaria); background: rgb(99 102 241 / 0.18); font-weight: 600; }
 .folha-corpo > .suave, .folha-corpo > .secundario { flex-shrink: 0; }
 
+.marcar { flex-direction: row; align-items: center; gap: 10px; min-height: 36px; font-size: 14px; color: var(--texto); }
+.marcar input { width: 22px; height: 22px; flex-shrink: 0; accent-color: var(--primaria); }
+
 .aviso { background: #1F2142; border: 1px solid var(--borda); border-radius: 12px; padding: 11px 13px; font-size: 14px; margin-bottom: 10px; }
 .card .aviso { margin-bottom: 0; }
 .fraco { color: var(--fraco); font-size: 13px; }
