@@ -1,6 +1,6 @@
 // Ilustração própria do corpo (frente e costas), destacando os músculos do treino.
 // Cada forma é desenhada só no lado esquerdo e espelhada para o direito.
-const CORPO = [
+export const CORPO = [
   'M50 29 L39 31 Q28 33 26 44 L31 64 Q34 84 32 108 L50 113 Z', // tronco
   'M28 40 Q19 45 18 58 L16 77 L23 79 L29 62 Q32 50 31 43 Z', // braço
   'M16 76 L12 98 L11 113 L18 114 L21 98 L23 78 Z', // antebraço

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pencil, Plus } from 'lucide-react';
 import Popup from './Popup.jsx';
 import Selecao from './Selecao.jsx';
+import GuiaMedida from './GuiaMedida.jsx';
 import { Grafico, Numeros, Projecao } from './Grafico.jsx';
 import { hoje, numero } from './calculos';
 
@@ -17,6 +18,7 @@ export default function Medidas({ medidas, metas, onMedida, onConfig }) {
     <section className="card">
       <h2>Medidas do corpo</h2>
       <Selecao titulo="Medida" opcoes={PARTES} valor={parte} onEscolher={setParte} />
+      <GuiaMedida parte={parte} />
       <Numeros pontos={pontos} formato={cm} />
       <Grafico pontos={pontos} cor="#F59E0B" formato={cm} />
       <button className="suave" onClick={() => setPopup('medida')}><Plus size={15} /> Anotar medida de hoje</button>

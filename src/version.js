@@ -2,6 +2,11 @@
 // mesma versão no package.json. O build gera o version.json a partir daqui.
 export const CHANGELOG = [
   {
+    version: '1.6.0',
+    date: '22/12/2026',
+    changes: ['Medidas do corpo: desenho mostrando onde passar a fita, com a explicação de cada medida.'],
+  },
+  {
     version: '1.5.0',
     date: '22/12/2026',
     changes: [
