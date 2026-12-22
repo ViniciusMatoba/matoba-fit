@@ -89,6 +89,16 @@ button:focus-visible { outline: 2px solid #A5B4FC; outline-offset: 2px; }
 .numeros span { font-size: 12px; color: var(--fraco); }
 .numeros strong { font-size: 17px; }
 
+.popup { width: min(340px, calc(100vw - 32px)); margin: calc(12vh + env(safe-area-inset-top, 0px)) auto auto; padding: 18px; background: var(--card); color: var(--texto); border: 1px solid var(--borda); border-radius: 20px; }
+.popup::backdrop { background: rgb(0 0 0 / 0.65); }
+.popup form { display: flex; flex-direction: column; gap: 16px; }
+.popup label { font-size: 15px; gap: 10px; }
+.botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.botoes button { min-height: 48px; }
+.campo { display: flex; justify-content: space-between; align-items: center; background: var(--campo); border: 1px solid var(--borda); border-radius: 12px; min-height: 48px; padding: 0 14px; }
+.campo span { color: var(--fraco); font-size: 14px; }
+.campo strong { display: flex; align-items: center; gap: 8px; }
+
 .aviso { background: #1F2142; border: 1px solid var(--borda); border-radius: 12px; padding: 11px 13px; font-size: 14px; margin-bottom: 10px; }
 .card .aviso { margin-bottom: 0; }
 .fraco { color: var(--fraco); font-size: 13px; }

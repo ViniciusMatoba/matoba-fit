@@ -39,7 +39,7 @@ function Telas({ api, onSair }) {
         )}
         {carregando ? <p className="fraco">Carregando...</p> : (
           <div key={versao}>
-            <div hidden={aba !== 'treino'}><Treino dados={dados} onSalvar={api.salvarTreino} /></div>
+            <div hidden={aba !== 'treino'}><Treino dados={dados} onSalvar={api.salvarTreino} onAcademia={(nome) => api.mudarConfig({ academias: [...new Set([...dados.academias, nome])] })} /></div>
             {aba === 'historico' && <Historico treinos={dados.treinos} onExcluir={api.excluirTreino} />}
             {aba === 'evolucao' && <Evolucao dados={dados} onPeso={api.anotarPeso} onConfig={api.mudarConfig} />}
           </div>

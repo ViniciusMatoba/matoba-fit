@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Pencil, Plus } from 'lucide-react';
+import Popup from './Popup.jsx';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { historicoCarga, projetar, hoje, dataBR, numero } from './calculos';
 
@@ -51,16 +53,20 @@ export default function Evolucao({ dados, onPeso, onConfig }) {
   const nomes = [...new Set(dados.treinos.flatMap((t) => t.exercicios.map((e) => e.nome)))].sort();
   const [escolhido, setEscolhido] = useState('');
   const nome = nomes.includes(escolhido) ? escolhido : nomes[0] || '';
-  const [peso, setPeso] = useState('');
+  const [popup, setPopup] = useState(null); // 'carga' | 'peso' | 'metaPeso'
   const carga = historicoCarga(dados.treinos, nome);
   const pesos = [...dados.pesos].sort((a, b) => a.data.localeCompare(b.data));
 
-  const registrarPeso = () => {
-    const valor = numero(peso);
-    if (valor <= 0) return;
-    onPeso({ data: hoje(), valor });
-    setPeso('');
+  const registrarPeso = (texto) => {
+    const valor = numero(texto);
+    if (valor > 0) onPeso({ data: hoje(), valor });
   };
+  const campo = (rotulo, valor, abrir) => (
+    <button className="campo" onClick={abrir}>
+      <span>{rotulo}</span>
+      <strong>{valor ? kg(valor) : 'Definir'} <Pencil size={14} /></strong>
+    </button>
+  );
 
   return (
     <>
@@ -73,9 +79,7 @@ export default function Evolucao({ dados, onPeso, onConfig }) {
             </select>
             <Numeros pontos={carga} melhor />
             <Grafico pontos={carga} cor="#6366F1" />
-            <label>Meta de carga (kg)
-              <input key={nome} inputMode="decimal" defaultValue={dados.metas[nome] || ''} onBlur={(e) => onConfig({ metas: { ...dados.metas, [nome]: numero(e.target.value) } })} />
-            </label>
+            {campo('Meta de carga', dados.metas[nome], () => setPopup('carga'))}
             <Projecao pontos={carga} meta={dados.metas[nome]} />
           </>
         ) : <p className="fraco">Registre um treino para ver o gráfico.</p>}
@@ -85,15 +89,14 @@ export default function Evolucao({ dados, onPeso, onConfig }) {
         <h2>Peso corporal</h2>
         <Numeros pontos={pesos} />
         <Grafico pontos={pesos} cor="#10B981" />
-        <div className="linha">
-          <input aria-label="Peso de hoje em kg" placeholder="Peso de hoje (kg)" inputMode="decimal" value={peso} onChange={(e) => setPeso(e.target.value)} />
-          <button className="secundario" onClick={registrarPeso}>Anotar</button>
-        </div>
-        <label>Meta de peso (kg)
-          <input key={dados.metaPeso} inputMode="decimal" defaultValue={dados.metaPeso || ''} onBlur={(e) => onConfig({ metaPeso: numero(e.target.value) })} />
-        </label>
+        <button className="suave" onClick={() => setPopup('peso')}><Plus size={15} /> Anotar peso de hoje</button>
+        {campo('Meta de peso', dados.metaPeso, () => setPopup('metaPeso'))}
         <Projecao pontos={pesos} meta={dados.metaPeso} />
       </section>
+
+      {popup === 'carga' && <Popup numerico titulo={`Meta de carga em ${nome} (kg)`} inicial={dados.metas[nome] || ''} onFechar={() => setPopup(null)} onOk={(v) => onConfig({ metas: { ...dados.metas, [nome]: numero(v) } })} />}
+      {popup === 'peso' && <Popup numerico titulo="Peso de hoje (kg)" onFechar={() => setPopup(null)} onOk={registrarPeso} />}
+      {popup === 'metaPeso' && <Popup numerico titulo="Meta de peso (kg)" inicial={dados.metaPeso || ''} onFechar={() => setPopup(null)} onOk={(v) => onConfig({ metaPeso: numero(v) })} />}
     </>
   );
 }

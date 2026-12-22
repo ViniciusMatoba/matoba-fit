@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Popup from './Popup.jsx';
 import { Calendar, Check, MapPin, Minus, Plus, Trash2, X, Dumbbell, HeartPulse } from 'lucide-react';
 import { TIPOS, EXERCICIOS, CARDIOS } from './dados';
 import { hoje, numero, distanciaKm, ultimoRegistro, dataBR, semanaDe, volume } from './calculos';
@@ -11,10 +12,9 @@ const vazio = (dados) => ({
   cardios: [],
 });
 
-export default function Treino({ dados, onSalvar }) {
+export default function Treino({ dados, onSalvar, onAcademia }) {
   const [form, setForm] = useState(() => vazio(dados));
-  const [novaAcademia, setNovaAcademia] = useState(null);
-  const [outro, setOutro] = useState('');
+  const [popup, setPopup] = useState(null); // 'academia' | 'exercicio'
   const [aviso, setAviso] = useState('');
 
   const mudar = (parte) => { setForm((f) => ({ ...f, ...parte })); setAviso(''); };
@@ -54,14 +54,13 @@ export default function Treino({ dados, onSalvar }) {
     .filter((n) => !form.exercicios.some((e) => e.nome === n));
 
   const salvarTreino = () => {
-    const academia = (novaAcademia ?? form.academia).trim();
+    const academia = form.academia;
     const cardios = form.cardios.filter((c) => numero(c.minutos) > 0);
     if (!form.data) return setAviso('Escolha a data.');
     if (!form.exercicios.length && !cardios.length) return setAviso('Adicione um exercício ou um cardio com tempo.');
     if (form.exercicios.length && !form.tipos.length) return setAviso('Marque o tipo de treino.');
     onSalvar({ ...form, id: `t-${Date.now()}`, academia, cardios });
     setForm({ ...vazio(dados), academia });
-    setNovaAcademia(null);
     const total = volume(form.exercicios);
     setAviso(`Treino de ${dataBR(form.data)} salvo.${total ? ` Volume: ${total.toLocaleString('pt-BR')} kg.` : ''}`);
   };
@@ -95,19 +94,14 @@ export default function Treino({ dados, onSalvar }) {
         <label><span><Calendar size={14} /> Data</span>
           <input type="date" value={form.data} max={hoje()} onChange={(e) => mudar({ data: e.target.value })} />
         </label>
-        {novaAcademia === null ? (
-          <label><span><MapPin size={14} /> Academia</span>
-            <select value={form.academia} onChange={(e) => (e.target.value === '+' ? setNovaAcademia('') : mudar({ academia: e.target.value }))}>
-              <option value="">Não informada</option>
-              {dados.academias.map((a) => <option key={a}>{a}</option>)}
-              <option value="+">+ Cadastrar outra</option>
-            </select>
-          </label>
-        ) : (
-          <label><span><MapPin size={14} /> Nome da academia</span>
-            <input autoFocus value={novaAcademia} onChange={(e) => setNovaAcademia(e.target.value)} />
-          </label>
-        )}
+        <label><span><MapPin size={14} /> Academia</span>
+          <select value={form.academia} onChange={(e) => (e.target.value === '+' ? setPopup('academia') : mudar({ academia: e.target.value }))}>
+            <option value="">Não informada</option>
+            {[...new Set([...dados.academias, form.academia].filter(Boolean))].map((a) => <option key={a}>{a}</option>)}
+            <option value="+">+ Cadastrar outra</option>
+          </select>
+        </label>
+        <button className="suave" onClick={() => setPopup('academia')}><Plus size={15} /> Cadastrar academia</button>
       </section>
 
       <h2 className="titulo">O que vai treinar?</h2>
@@ -149,10 +143,7 @@ export default function Treino({ dados, onSalvar }) {
               {sugestoes.map((n) => <button key={n} className="chip" onClick={() => adicionarExercicio(n)}><Plus size={14} /> {n}</button>)}
             </div>
           )}
-        <div className="linha">
-          <input placeholder="Outro exercício" value={outro} onChange={(e) => setOutro(e.target.value)} />
-          <button className="secundario" onClick={() => { adicionarExercicio(outro.trim()); setOutro(''); }}>Adicionar</button>
-        </div>
+        <button className="suave" onClick={() => setPopup('exercicio')}><Plus size={15} /> Outro exercício</button>
       </section>
 
       <h2 className="titulo"><HeartPulse size={17} /> Cardio</h2>
@@ -176,6 +167,13 @@ export default function Treino({ dados, onSalvar }) {
         </section>
       ))}
       <button className="suave largo" onClick={() => mudar({ cardios: [...form.cardios, { tipo: 'Esteira', minutos: '', velocidade: '' }] })}><Plus size={15} /> Adicionar cardio</button>
+
+      {popup === 'academia' && (
+        <Popup titulo="Nome da academia" onFechar={() => setPopup(null)} onOk={(nome) => { if (nome) { onAcademia(nome); mudar({ academia: nome }); } }} />
+      )}
+      {popup === 'exercicio' && (
+        <Popup titulo="Nome do exercício" onFechar={() => setPopup(null)} onOk={adicionarExercicio} />
+      )}
 
       <div className={temConteudo ? 'salvar fixo' : 'salvar'}>
         {aviso && <p className="aviso" role="status">{aviso}</p>}
