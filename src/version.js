@@ -2,6 +2,11 @@
 // mesma versão no package.json. O build gera o version.json a partir daqui.
 export const CHANGELOG = [
   {
+    version: '1.3.2',
+    date: '22/12/2026',
+    changes: ['As listas de escolha abrem no centro da tela.'],
+  },
+  {
     version: '1.3.1',
     date: '22/12/2026',
     changes: ['Botão "Entrar com Google" com o ícone do Google e visual novo.'],

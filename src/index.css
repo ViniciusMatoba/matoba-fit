@@ -113,9 +113,9 @@ nav .rodape button { flex-direction: row; font-size: 11px; font-weight: 400; pad
 
 .campo-rotulo { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--fraco); }
 .selecao { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-width: 0; min-height: 46px; padding: 0 12px; text-align: left; font-size: 16px; background: var(--campo); border: 1px solid var(--borda); border-radius: 12px; }
-.folha { width: 100%; max-width: 480px; max-height: 80dvh; margin: auto auto 0; padding: 0; background: var(--card); color: var(--texto); border: 1px solid var(--borda); border-bottom: 0; border-radius: 22px 22px 0 0; }
+.folha { width: min(360px, calc(100vw - 32px)); max-height: 80dvh; margin: auto; padding: 0; background: var(--card); color: var(--texto); border: 1px solid var(--borda); border-radius: 22px; }
 .folha::backdrop { background: rgb(0 0 0 / 0.65); }
-.folha-corpo { display: flex; flex-direction: column; gap: 12px; padding: 18px 16px calc(16px + env(safe-area-inset-bottom, 0px)); max-height: 80dvh; }
+.folha-corpo { display: flex; flex-direction: column; gap: 12px; padding: 18px 16px 16px; max-height: 80dvh; }
 .opcoes { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-height: 0; }
 .opcoes button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; flex-shrink: 0; padding: 0 14px; text-align: left; font-size: 16px; background: var(--campo); border-radius: 12px; border: 1px solid transparent; }
 .opcoes button[aria-selected='true'] { border-color: var(--primaria); background: rgb(99 102 241 / 0.18); font-weight: 600; }
