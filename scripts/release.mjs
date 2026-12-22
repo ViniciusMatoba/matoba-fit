@@ -27,7 +27,7 @@ if (ensaio) {
 }
 rodar('git add -A');
 const mensagem = `release: v${APP_VERSION}${titulo ? ` — ${titulo}` : ''}`;
-execFileSync('git', ['commit', '--allow-empty', '-m', mensagem, '-m', 'Co-Authored-By: Claude <noreply@anthropic.com>'], { stdio: 'inherit' });
+execFileSync('git', ['commit', '--allow-empty', '-m', mensagem, '-m', 'Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>'], { stdio: 'inherit' });
 rodar('git push origin main');
 rodar('npx gh-pages -d dist');
 console.log(`\n✅ v${APP_VERSION} publicada.`);

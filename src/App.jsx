@@ -9,11 +9,13 @@ import Evolucao from './Evolucao.jsx';
 import Login from './Login.jsx';
 import { auth, usaNuvem } from './firebase';
 import { useDadosLocais, useDadosNuvem } from './useDados';
+import { useResumo } from './useResumo';
 
 const ABAS = [['treino', 'Treino', Dumbbell], ['historico', 'Histórico', History], ['evolucao', 'Evolução', TrendingUp]];
 
 function Telas({ api, uid, onSair }) {
   const { dados, erro, carregando } = api;
+  useResumo(uid, dados, carregando);
   const [aba, setAba] = useState('treino');
   const [versao, setVersao] = useState(0);
   const [editando, setEditando] = useState(null); // treino do histórico em edição
