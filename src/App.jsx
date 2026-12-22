@@ -62,6 +62,7 @@ function Telas({ api, uid, onSair }) {
             {aba === 'evolucao' && <Evolucao dados={dados} onPeso={api.anotarPeso} onMedida={api.anotarMedida} onConfig={api.mudarConfig} />}
           </div>
         )}
+        <footer className="centro"><Versao /></footer>
       </main>
       <nav>
         {ABAS.map(([id, nome, Icone]) => (
@@ -69,7 +70,6 @@ function Telas({ api, uid, onSair }) {
             <span><Icone size={20} /></span>{nome}
           </button>
         ))}
-        <div className="rodape"><Versao /></div>
       </nav>
     </>
   );

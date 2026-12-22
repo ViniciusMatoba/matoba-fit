@@ -21,7 +21,7 @@ export default defineConfig({
       // pela faixa "Atualizar" (ver src/Versao.jsx). O registro é feito em src/main.jsx.
       injectRegister: false,
       workbox: { skipWaiting: true, clientsClaim: true },
-      includeAssets: ['icon-180.png'],
+      includeAssets: ['neon-180.png'],
       manifest: {
         name: 'Matoba Fit',
         short_name: 'Fit',
@@ -30,11 +30,11 @@ export default defineConfig({
         start_url: './',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#05050A',
-        theme_color: '#05050A',
+        background_color: '#0A1124',
+        theme_color: '#0A1124',
         icons: [
-          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+          { src: 'neon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: 'neon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
         ],
       },
     }),

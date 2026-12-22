@@ -2,6 +2,11 @@
 // mesma versão no package.json. O build gera o version.json a partir daqui.
 export const CHANGELOG = [
   {
+    version: '1.9.0',
+    date: '22/12/2026',
+    changes: ["Ícone novo, no mesmo estilo do Finanças.","O número da versão saiu da barra de botões e foi para o fim da tela."],
+  },
+  {
     version: '1.8.0',
     date: '22/12/2026',
     changes: [
