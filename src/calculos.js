@@ -66,6 +66,9 @@ export function semanaDe(treinos, referencia) {
 export const volume = (exercicios) =>
   exercicios.reduce((total, e) => total + e.series.reduce((s, x) => s + numero(x.reps) * numero(x.carga), 0), 0);
 
+// Troca o nome na lista; se o novo já existir, os dois viram um só.
+export const renomearNaLista = (lista, antigo, novo) => [...new Set(lista.map((x) => (x === antigo ? novo : x)))];
+
 // Treinos (dias distintos) desde a segunda-feira da semana da data de referência.
 export function diasNaSemana(treinos, referencia) {
   const inicio = somarDias(referencia, -((paraData(referencia).getDay() + 6) % 7));

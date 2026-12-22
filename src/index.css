@@ -117,8 +117,10 @@ nav .rodape button { flex-direction: row; font-size: 11px; font-weight: 400; pad
 .folha::backdrop { background: rgb(0 0 0 / 0.65); }
 .folha-corpo { display: flex; flex-direction: column; gap: 12px; padding: 18px 16px 16px; max-height: 80dvh; }
 .opcoes { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-height: 0; }
-.opcoes button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; flex-shrink: 0; padding: 0 14px; text-align: left; font-size: 16px; background: var(--campo); border-radius: 12px; border: 1px solid transparent; }
-.opcoes button[aria-selected='true'] { border-color: var(--primaria); background: rgb(99 102 241 / 0.18); font-weight: 600; }
+.opcao { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.opcao .icone { width: 44px; height: 44px; }
+.opcoes .escolha { flex: 1; min-width: 0; overflow-wrap: anywhere; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; flex-shrink: 0; padding: 0 14px; text-align: left; font-size: 16px; background: var(--campo); border-radius: 12px; border: 1px solid transparent; }
+.opcoes .escolha[aria-pressed='true'] { border-color: var(--primaria); background: rgb(99 102 241 / 0.18); font-weight: 600; }
 .folha-corpo > .suave, .folha-corpo > .secundario { flex-shrink: 0; }
 
 .marcar { flex-direction: row; align-items: center; gap: 10px; min-height: 36px; font-size: 14px; color: var(--texto); }
@@ -127,6 +129,16 @@ nav .rodape button { flex-direction: row; font-size: 11px; font-weight: 400; pad
 .google { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 52px; background: #fff; color: #1F1F1F; border-radius: 14px; font-size: 16px; font-weight: 500; }
 .ou { display: flex; align-items: center; gap: 12px; color: var(--fraco); font-size: 13px; }
 .ou::before, .ou::after { content: ''; flex: 1; height: 1px; background: var(--borda); }
+
+.principal.perigo { background: #DC2626; box-shadow: none; }
+
+.musculos { flex-direction: row; justify-content: center; gap: 28px; margin-top: 12px; }
+.musculos figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.musculos svg { width: 112px; height: auto; }
+.musculos figcaption { font-size: 12px; color: var(--fraco); }
+.pele { fill: #23254A; }
+.musculo { fill: #383C6E; }
+.musculo.ativo { fill: #F97316; filter: drop-shadow(0 0 3px rgb(249 115 22 / 0.7)); }
 
 .aviso { background: #1F2142; border: 1px solid var(--borda); border-radius: 12px; padding: 11px 13px; font-size: 14px; margin-bottom: 10px; }
 .card .aviso { margin-bottom: 0; }

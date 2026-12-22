@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { arrayUnion, collection, deleteDoc, doc, onSnapshot, setDoc } from 'firebase/firestore';
+import { arrayUnion, collection, deleteDoc, doc, onSnapshot, setDoc, writeBatch } from 'firebase/firestore';
 import { db } from './firebase';
 import { carregar, salvar, semExemplos } from './dados';
-import { comSeries } from './calculos';
+import { comSeries, renomearNaLista } from './calculos';
 
 // Dados só neste navegador (protótipo).
 export function useDadosLocais() {
@@ -26,6 +26,13 @@ export function useDadosLocais() {
     anotarPeso: (p) => gravar({ ...dados, pesos: [...dados.pesos.filter((x) => x.data !== p.data), p] }),
     mudarConfig: (parte) => gravar({ ...dados, ...parte }),
     apagarExemplos: () => gravar(semExemplos(dados)),
+    renomearAcademia: (antigo, novo) => gravar({
+      ...dados,
+      academias: renomearNaLista(dados.academias, antigo, novo),
+      treinos: dados.treinos.map((t) => (t.academia === antigo ? { ...t, academia: novo } : t)),
+    }),
+    // Os treinos já feitos continuam mostrando o nome da academia.
+    excluirAcademia: (nome) => gravar({ ...dados, academias: dados.academias.filter((a) => a !== nome) }),
   };
 }
 
@@ -74,5 +81,16 @@ export function useDadosNuvem(uid) {
     excluirTreino: (id) => gravar(deleteDoc(doc(db, 'fit', uid, 'treinos', id))),
     anotarPeso: (p) => gravar(setDoc(doc(db, 'fit', uid, 'pesos', p.data), p)),
     mudarConfig,
+    renomearAcademia: (antigo, novo) => {
+      mudarConfig({ academias: renomearNaLista(ajustes?.academias || [], antigo, novo) });
+      // O banco aceita no máximo 500 gravações por lote.
+      const doLocal = (treinos || []).filter((t) => t.academia === antigo);
+      for (let i = 0; i < doLocal.length; i += 400) {
+        const lote = writeBatch(db);
+        doLocal.slice(i, i + 400).forEach((t) => lote.update(doc(db, 'fit', uid, 'treinos', t.id), { academia: novo }));
+        gravar(lote.commit());
+      }
+    },
+    excluirAcademia: (nome) => mudarConfig({ academias: (ajustes?.academias || []).filter((a) => a !== nome) }),
   };
 }

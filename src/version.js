@@ -2,6 +2,14 @@
 // mesma versão no package.json. O build gera o version.json a partir daqui.
 export const CHANGELOG = [
   {
+    version: '1.4.0',
+    date: '22/12/2026',
+    changes: [
+      'Ao escolher o tipo de treino, o desenho do corpo (frente e costas) destaca os músculos trabalhados.',
+      'Academias: agora dá para editar o nome (vale também nos treinos já registrados) e excluir da lista.',
+    ],
+  },
+  {
     version: '1.3.2',
     date: '22/12/2026',
     changes: ['As listas de escolha abrem no centro da tela.'],

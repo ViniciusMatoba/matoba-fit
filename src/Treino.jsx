@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import Popup from './Popup.jsx';
+import Musculos from './Musculos.jsx';
+import Confirmar from './Confirmar.jsx';
 import Selecao from './Selecao.jsx';
 import { Calendar, Check, MapPin, Minus, Plus, Trash2, X, Dumbbell, HeartPulse } from 'lucide-react';
 import { TIPOS, EXERCICIOS, CARDIOS } from './dados';
@@ -7,15 +9,18 @@ import { hoje, numero, distanciaKm, ultimoRegistro, dataBR, semanaDe, volume } f
 
 const vazio = (dados) => ({
   data: hoje(),
-  academia: [...dados.treinos].sort((a, b) => b.data.localeCompare(a.data))[0]?.academia || '',
+  // A academia do último treino, se ela ainda estiver cadastrada.
+  academia: [...dados.treinos].sort((a, b) => b.data.localeCompare(a.data)).map((t) => t.academia).find((a) => dados.academias.includes(a)) || '',
   tipos: [],
   exercicios: [],
   cardios: [],
 });
 
-export default function Treino({ dados, onSalvar, onAcademia }) {
+export default function Treino({ dados, onSalvar, onAcademia, onRenomearAcademia, onExcluirAcademia }) {
   const [form, setForm] = useState(() => vazio(dados));
   const [popup, setPopup] = useState(null); // 'academia' | 'exercicio'
+  const [editando, setEditando] = useState(null); // nome da academia
+  const [excluindo, setExcluindo] = useState(null);
   const [aviso, setAviso] = useState('');
 
   const mudar = (parte) => { setForm((f) => ({ ...f, ...parte })); setAviso(''); };
@@ -97,8 +102,8 @@ export default function Treino({ dados, onSalvar, onAcademia }) {
         </label>
         <div className="campo-rotulo">
           <span><MapPin size={14} /> Academia</span>
-          <Selecao titulo="Academia" valor={form.academia} onEscolher={(a) => mudar({ academia: a })} novo="Cadastrar outra" onNovo={() => setPopup('academia')}
-            opcoes={[{ valor: '', texto: 'Não informada' }, ...[...new Set([...dados.academias, form.academia].filter(Boolean))].map((a) => ({ valor: a, texto: a }))]} />
+          <Selecao titulo="Academia" valor={form.academia} onEscolher={(a) => mudar({ academia: a })} novo="Cadastrar outra" onNovo={() => setPopup('academia')} onEditar={setEditando} onExcluir={setExcluindo}
+            opcoes={[{ valor: '', texto: 'Não informada' }, ...[...new Set([...dados.academias, form.academia].filter(Boolean))].map((a) => ({ valor: a, texto: a, editavel: true }))]} />
         </div>
         <button className="suave" onClick={() => setPopup('academia')}><Plus size={15} /> Cadastrar academia</button>
       </section>
@@ -109,6 +114,8 @@ export default function Treino({ dados, onSalvar, onAcademia }) {
           <button key={t} className={form.tipos.includes(t) ? 'tipo ativo' : 'tipo'} aria-pressed={form.tipos.includes(t)} onClick={() => alternarTipo(t)}>{t}</button>
         ))}
       </div>
+
+      {form.tipos.length > 0 && <Musculos tipos={form.tipos} />}
 
       <h2 className="titulo"><Dumbbell size={17} /> Exercícios</h2>
       {form.exercicios.map((e, i) => (
@@ -167,6 +174,17 @@ export default function Treino({ dados, onSalvar, onAcademia }) {
 
       {popup === 'academia' && (
         <Popup titulo="Nome da academia" onFechar={() => setPopup(null)} onOk={(nome) => { if (nome) { onAcademia(nome); mudar({ academia: nome }); } }} />
+      )}
+      {editando && (
+        <Popup titulo="Editar academia" inicial={editando} onFechar={() => setEditando(null)} onOk={(nome) => {
+          if (!nome || nome === editando) return;
+          onRenomearAcademia(editando, nome);
+          if (form.academia === editando) mudar({ academia: nome });
+        }} />
+      )}
+      {excluindo && (
+        <Confirmar titulo="Excluir academia?" texto={`"${excluindo}" sai da lista. Os treinos já registrados nela continuam no histórico.`} acao="Excluir"
+          onFechar={() => setExcluindo(null)} onConfirmar={() => { onExcluirAcademia(excluindo); if (form.academia === excluindo) mudar({ academia: '' }); }} />
       )}
       {popup === 'exercicio' && (
         <Popup titulo="Nome do exercício" onFechar={() => setPopup(null)} onOk={adicionarExercicio} />

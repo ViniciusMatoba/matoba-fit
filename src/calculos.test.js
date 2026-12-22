@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { distanciaKm, comSeries, semanaDe, volume, historicoCarga, ultimoRegistro, diasNaSemana, projetar, somarDias } from './calculos';
+import { distanciaKm, comSeries, semanaDe, volume, renomearNaLista, historicoCarga, ultimoRegistro, diasNaSemana, projetar, somarDias } from './calculos';
 
 const pontos = (valores, inicio = '2026-10-01') =>
   valores.map((valor, i) => ({ data: somarDias(inicio, i * 7), valor }));
@@ -39,6 +39,11 @@ describe('calculos', () => {
 
   it('soma o volume, aceitando vírgula', () => {
     expect(volume([{ series: [{ reps: '10', carga: '12,5' }, { reps: '8', carga: '' }] }])).toBe(125);
+  });
+
+  it('renomeia academia sem duplicar', () => {
+    expect(renomearNaLista(['A', 'B'], 'A', 'C')).toEqual(['C', 'B']);
+    expect(renomearNaLista(['A', 'B'], 'A', 'B')).toEqual(['B']);
   });
 
   it('conta dias treinados a partir de segunda-feira', () => {
