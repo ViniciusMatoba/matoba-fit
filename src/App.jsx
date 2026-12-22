@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { Dumbbell, History, TrendingUp, LogOut } from 'lucide-react';
 import Marca from './Marca.jsx';
@@ -80,9 +80,16 @@ const Nuvem = ({ uid }) => <Telas api={useDadosNuvem(uid)} uid={uid} onSair={() 
 
 function ComLogin() {
   const [usuario, setUsuario] = useState(undefined);
-  useEffect(() => onAuthStateChanged(auth, setUsuario), []);
+  // Quem acabou de digitar o login entra direto; quem já estava conectado vê a tela de entrada.
+  const [confirmado, setConfirmado] = useState(false);
+  const semUsuario = useRef(false);
+  useEffect(() => onAuthStateChanged(auth, (u) => {
+    if (!u) { semUsuario.current = true; setConfirmado(false); } else if (semUsuario.current) setConfirmado(true);
+    setUsuario(u);
+  }), []);
   if (usuario === undefined) return null;
-  return usuario ? <Nuvem key={usuario.uid} uid={usuario.uid} /> : <Login />;
+  if (!usuario || !confirmado) return <Login usuario={usuario} onEntrar={() => setConfirmado(true)} />;
+  return <Nuvem key={usuario.uid} uid={usuario.uid} />;
 }
 
 export default function App() {

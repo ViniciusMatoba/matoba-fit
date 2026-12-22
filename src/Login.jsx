@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   GoogleAuthProvider, browserLocalPersistence, browserSessionPersistence, setPersistence,
-  signInWithEmailAndPassword, signInWithPopup, signInWithRedirect,
+  signInWithEmailAndPassword, signInWithPopup, signInWithRedirect, signOut,
 } from 'firebase/auth';
 import { auth } from './firebase';
 import Marca from './Marca.jsx';
@@ -32,7 +32,8 @@ const emailGuardado = () => {
   try { return localStorage.getItem(CHAVE_EMAIL) || ''; } catch { return ''; }
 };
 
-export default function Login() {
+// Com "usuario", a pessoa já está conectada: a tela só pede para entrar, como no Finanças.
+export default function Login({ usuario, onEntrar }) {
   const [email, setEmail] = useState(emailGuardado);
   const [lembrar, setLembrar] = useState(true);
   const [senha, setSenha] = useState('');
@@ -86,6 +87,15 @@ export default function Login() {
     <>
       <main className="entrada">
         <Marca grande />
+        {usuario ? (
+          <section className="card ola">
+            <h2>Olá novamente!</h2>
+            <p className="fraco">Você está conectado como<br /><strong>{usuario.email}</strong></p>
+            <button className="principal" onClick={onEntrar}>Entrar no aplicativo</button>
+            {/* O login é o mesmo dos outros apps Matoba neste navegador. */}
+            <button className="secundario" onClick={() => window.confirm('Sair desta conta? Isso também sai dos outros apps Matoba neste navegador.') && signOut(auth)}>Entrar com outra conta</button>
+          </section>
+        ) : (
         <form className="card" onSubmit={comSenha}>
           <p className="fraco">Entre com a mesma conta do Matoba Finanças.</p>
           <label>E-mail<input type="email" name="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
@@ -99,6 +109,7 @@ export default function Login() {
           <div className="ou">ou</div>
           <button type="button" className="google" onClick={comGoogle}><IconeGoogle /> Entrar com Google</button>
         </form>
+        )}
         <Instalar />
         <div className="centro"><Versao /></div>
       </main>
