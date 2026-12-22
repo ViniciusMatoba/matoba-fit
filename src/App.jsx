@@ -7,6 +7,7 @@ import Treino from './Treino.jsx';
 import Historico from './Historico.jsx';
 import Evolucao from './Evolucao.jsx';
 import Login from './Login.jsx';
+import Instalar from './Instalar.jsx';
 import { auth, usaNuvem } from './firebase';
 import { useDadosLocais, useDadosNuvem } from './useDados';
 import { useResumo } from './useResumo';
@@ -45,6 +46,7 @@ function Telas({ api, uid, onSair }) {
         </div>
       </header>
       <main>
+        <Instalar />
         {erro && <p className="aviso" role="alert">{erro}</p>}
         {temExemplos && (
           <div className="exemplo">

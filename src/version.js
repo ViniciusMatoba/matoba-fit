@@ -2,6 +2,14 @@
 // mesma versão no package.json. O build gera o version.json a partir daqui.
 export const CHANGELOG = [
   {
+    version: '1.8.0',
+    date: '22/12/2026',
+    changes: [
+      'Botão para instalar o aplicativo no celular ou no computador.',
+      'Atualização automática: a versão nova é instalada sozinha, como no Finanças.',
+    ],
+  },
+  {
     version: '1.7.0',
     date: '22/12/2026',
     changes: ['O app passa a enviar um resumo dos treinos para o novo Matoba Painel.'],

@@ -6,6 +6,7 @@ import {
 import { auth } from './firebase';
 import Marca from './Marca.jsx';
 import Versao from './Versao.jsx';
+import Instalar from './Instalar.jsx';
 
 const MENSAGENS = {
   'auth/invalid-credential': 'E-mail ou senha incorretos.',
@@ -98,6 +99,7 @@ export default function Login() {
           <div className="ou">ou</div>
           <button type="button" className="google" onClick={comGoogle}><IconeGoogle /> Entrar com Google</button>
         </form>
+        <Instalar />
         <div className="centro"><Versao /></div>
       </main>
     </>
