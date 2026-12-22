@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Popup from './Popup.jsx';
 import Musculos from './Musculos.jsx';
 import Confirmar from './Confirmar.jsx';
 import Selecao from './Selecao.jsx';
-import { Calendar, Check, MapPin, Minus, Plus, Trash2, X, Dumbbell, HeartPulse } from 'lucide-react';
+import { Calendar, Check, MapPin, Minus, Plus, Trash2, X, Dumbbell, HeartPulse, BookmarkPlus, Trophy, Pencil } from 'lucide-react';
 import { TIPOS, EXERCICIOS, CARDIOS } from './dados';
-import { hoje, numero, distanciaKm, ultimoRegistro, dataBR, semanaDe, volume } from './calculos';
+import { hoje, numero, distanciaKm, ultimoRegistro, dataBR, semanaDe, volume, recordes, duracaoTexto, paraTexto } from './calculos';
+import { salvarFicha, abrirFicha, proximoNome } from './fichas';
+import { temConteudo, lerRascunho, guardarRascunho } from './rascunho';
+import Tempo from './Tempo.jsx';
 
 const vazio = (dados) => ({
   data: hoje(),
@@ -16,8 +19,24 @@ const vazio = (dados) => ({
   cardios: [],
 });
 
-export default function Treino({ dados, onSalvar, onAcademia, onRenomearAcademia, onExcluirAcademia }) {
-  const [form, setForm] = useState(() => vazio(dados));
+// Com "editar", a tela altera um treino salvo; sem ele, registra um novo (com rascunho).
+export default function Treino({ dados, onSalvar, onAcademia, onRenomearAcademia, onExcluirAcademia, onConfig, chave, editar, onFechar }) {
+  const [recuperado, setRecuperado] = useState(() => !editar && lerRascunho(chave));
+  const [form, setForm] = useState(() => (editar ? structuredClone(editar) : recuperado || vazio(dados)));
+  const [fichaPopup, setFichaPopup] = useState(null); // { nome, inicial, ficha }
+  const [confirmar, setConfirmar] = useState(null); // { titulo, texto, acao, fazer }
+  useEffect(() => { if (!editar) guardarRascunho(chave, form); }, [chave, editar, form]);
+
+  // Hora em que o treino começou: fica no aparelho até finalizar.
+  const chaveInicio = `${chave}:inicio`;
+  const [inicio, setInicio] = useState(() => (editar ? 0 : Number(localStorage.getItem(chaveInicio)) || 0));
+  const marcarInicio = (hora) => {
+    try {
+      if (hora) localStorage.setItem(chaveInicio, String(hora));
+      else localStorage.removeItem(chaveInicio);
+    } catch { /* sem armazenamento: o tempo vale enquanto o app estiver aberto */ }
+    setInicio(hora);
+  };
   const [popup, setPopup] = useState(null); // 'academia' | 'exercicio'
   const [editando, setEditando] = useState(null); // nome da academia
   const [excluindo, setExcluindo] = useState(null);
@@ -59,16 +78,71 @@ export default function Treino({ dados, onSalvar, onAcademia, onRenomearAcademia
   const sugestoes = [...new Set([...form.tipos.flatMap((t) => EXERCICIOS[t]), ...criados])]
     .filter((n) => !form.exercicios.some((e) => e.nome === n));
 
-  const salvarTreino = () => {
+  const aplicarFicha = (id) => {
+    const ficha = dados.fichas.find((f) => f.id === id);
+    const fazer = () => mudar(abrirFicha(ficha, dados.treinos));
+    if (!form.exercicios.length && !form.cardios.length) return fazer();
+    setConfirmar({ titulo: `Usar ${ficha.nome}?`, texto: 'O que já está preenchido neste treino será substituído.', acao: 'Substituir', fazer });
+  };
+
+  const descartar = () => setConfirmar({
+    titulo: 'Descartar o treino em andamento?', texto: 'O que foi preenchido e ainda não foi salvo será apagado.', acao: 'Descartar',
+    fazer: () => { setForm(vazio(dados)); setRecuperado(null); setAviso(''); },
+  });
+
+  // Grava o que está na tela. "duracao" vem quando o treino é finalizado.
+  const salvarTreino = (duracao) => {
     const academia = form.academia;
     const cardios = form.cardios.filter((c) => numero(c.minutos) > 0);
-    if (!form.data) return setAviso('Escolha a data.');
-    if (!form.exercicios.length && !cardios.length) return setAviso('Adicione um exercício ou um cardio com tempo.');
-    if (form.exercicios.length && !form.tipos.length) return setAviso('Marque o tipo de treino.');
-    onSalvar({ ...form, id: `t-${Date.now()}`, academia, cardios });
+    const falha = !form.data ? 'Escolha a data.'
+      : !form.exercicios.length && !cardios.length && !(editar && form.duracao) ? 'Adicione um exercício ou um cardio com tempo.'
+        : form.exercicios.length && !form.tipos.length ? 'Marque o tipo de treino.' : '';
+    if (falha) { setAviso(falha); return false; }
+    // Um registro só com o tempo do mesmo dia vira parte deste treino, sem contar duas vezes.
+    const soTempo = !editar && dados.treinos.find((t) => t.data === form.data && !t.exercicios.length && !t.cardios.length && !t.exemplo);
+    const anterior = soTempo?.duracao || 0;
+    const tempo = duracao ? anterior + duracao : form.duracao || anterior;
+
+    const { exemplo, ...base } = form;
+    const exercicios = form.exercicios.map((e) => ({ nome: e.nome, series: e.series.map(({ reps, carga }) => ({ reps, carga })) }));
+    onSalvar({ ...base, id: editar ? editar.id : soTempo?.id || `t-${Date.now()}`, academia, exercicios, cardios, ...(tempo ? { duracao: tempo } : {}) });
+    if (editar) { onFechar(); return true; }
+    const novos = recordes(dados.treinos, exercicios).map((r) => `${r.nome} (${r.carga.toLocaleString('pt-BR')} kg)`);
     setForm({ ...vazio(dados), academia });
-    const total = volume(form.exercicios);
-    setAviso(`Treino de ${dataBR(form.data)} salvo.${total ? ` Volume: ${total.toLocaleString('pt-BR')} kg.` : ''}`);
+    setRecuperado(null);
+    const total = volume(exercicios);
+    setAviso(`Treino de ${dataBR(form.data)} salvo.${tempo ? ` Tempo: ${duracaoTexto(tempo)}.` : ''}${total ? ` Volume: ${total.toLocaleString('pt-BR')} kg.` : ''}${novos.length ? ` Recorde em ${novos.join(', ')}!` : ''}${inicio && !tempo ? ' O tempo entra quando você finalizar.' : ''}`);
+    return true;
+  };
+
+  const minutosValidos = (v) => Math.min(600, Math.max(0, Math.round(numero(v))));
+  const temRegistro = () => form.exercicios.length > 0 || form.cardios.some((c) => numero(c.minutos) > 0);
+
+  // Sem nada na tela, o tempo vai para o treino já salvo no dia (ou cria um só com o tempo).
+  // Pelo cronômetro ele soma; informado à mão, substitui.
+  const registrarTempo = (data, duracao, somar) => {
+    const salvo = dados.treinos.filter((t) => t.data === data && !t.exemplo).sort((a, b) => b.id.localeCompare(a.id))[0];
+    onSalvar(salvo
+      ? { ...salvo, duracao: (somar ? salvo.duracao || 0 : 0) + duracao }
+      : { id: `t-${Date.now()}`, data, academia: form.academia, tipos: form.tipos, exercicios: [], cardios: [], duracao });
+    setForm({ ...vazio(dados), academia: form.academia });
+    setRecuperado(null);
+    setAviso(`Tempo de ${duracaoTexto(duracao)} registrado em ${dataBR(data)}.`);
+  };
+
+  const finalizar = (minutos) => {
+    const duracao = minutosValidos(minutos);
+    if (!duracao) return;
+    if (temRegistro()) { if (salvarTreino(duracao)) marcarInicio(0); return; }
+    registrarTempo(paraTexto(new Date(inicio)), duracao, true);
+    marcarInicio(0);
+  };
+
+  // Para quando esqueceu de iniciar. Com exercícios na tela, entra ao salvar o treino.
+  const informarTempo = (minutos) => {
+    const duracao = minutosValidos(minutos);
+    if (temRegistro()) return mudar({ duracao });
+    if (duracao && form.data) registrarTempo(form.data, duracao, false);
   };
 
   const semana = semanaDe(dados.treinos, hoje());
@@ -77,14 +151,22 @@ export default function Treino({ dados, onSalvar, onAcademia, onRenomearAcademia
     const atual = numero(form.exercicios[i].series[j].carga);
     mudarSerie(i, j, 'carga', String(Math.max(0, atual + delta)).replace('.', ','));
   };
-  const temConteudo = form.exercicios.length > 0 || form.cardios.length > 0;
+  const preenchido = form.exercicios.length > 0 || form.cardios.length > 0;
+  const batidos = editar ? [] : recordes(dados.treinos, form.exercicios);
+  const meta = dados.metaSemanal;
 
   return (
     <>
+      {editar ? (
+        <div className="linha cabeca-edicao">
+          <h2>Editando o treino de {dataBR(editar.data)}</h2>
+          <button className="link" onClick={onFechar}>Cancelar</button>
+        </div>
+      ) : (
       <section className="semana">
         <div className="linha">
           <span>Sua semana</span>
-          <strong>{feitos} {feitos === 1 ? 'treino' : 'treinos'}</strong>
+          <strong>{meta ? `${feitos} de ${meta} treinos` : `${feitos} ${feitos === 1 ? 'treino' : 'treinos'}`}</strong>
         </div>
         <div className="dias">
           {semana.map((d, i) => (
@@ -94,7 +176,48 @@ export default function Treino({ dados, onSalvar, onAcademia, onRenomearAcademia
             </div>
           ))}
         </div>
+        {meta > 0 && <div className="progresso" role="progressbar" aria-valuemin="0" aria-valuemax={meta} aria-valuenow={Math.min(feitos, meta)}><i style={{ width: `${Math.min(100, (feitos / meta) * 100)}%` }} /></div>}
+        <button className="meta-semana" onClick={() => setFichaPopup({ tipo: 'meta' })}>
+          {!meta ? 'Definir meta semanal' : feitos >= meta ? 'Meta da semana cumprida! Alterar meta' : `Faltam ${meta - feitos} para a meta. Alterar`}
+        </button>
       </section>
+      )}
+
+      {!editar && (
+        <Tempo inicio={inicio} onIniciar={() => { marcarInicio(Date.now()); setAviso(''); }}
+          onFinalizar={() => setFichaPopup({ tipo: 'finalizar', minutos: Math.max(1, Math.round((Date.now() - inicio) / 60000)) })}
+          onDescartar={() => setConfirmar({ titulo: 'Descartar o tempo?', texto: 'O tempo deste treino não será registrado. Os exercícios preenchidos continuam na tela.', acao: 'Descartar', fazer: () => marcarInicio(0) })} />
+      )}
+
+      {!editar && !inicio && (
+        <button className="link manual" onClick={() => setFichaPopup({ tipo: 'manual' })}>
+          {form.duracao ? `Tempo informado: ${duracaoTexto(form.duracao)}. Alterar` : 'Esqueceu de iniciar? Informar o tempo'}
+        </button>
+      )}
+
+      {recuperado && temConteudo(form) && (
+        <div className="exemplo">
+          <span>Treino em andamento recuperado</span>
+          <button className="link" onClick={descartar}>Descartar</button>
+        </div>
+      )}
+
+      {!editar && dados.fichas.length > 0 && (
+        <section className="fichas">
+          <div className="linha">
+            <h2>Minhas fichas</h2>
+            <Selecao titulo="Gerenciar fichas" rotulo="Gerenciar" opcoes={dados.fichas.map((f) => ({ valor: f.id, texto: f.nome, editavel: true }))} valor="" onEscolher={aplicarFicha}
+              onEditar={(id) => setFichaPopup({ tipo: 'renomear', ficha: dados.fichas.find((f) => f.id === id) })}
+              onExcluir={(id) => {
+                const ficha = dados.fichas.find((f) => f.id === id);
+                setConfirmar({ titulo: 'Excluir ficha?', texto: `"${ficha.nome}" sai das fichas. Os treinos registrados continuam no histórico.`, acao: 'Excluir', fazer: () => onConfig({ fichas: dados.fichas.filter((f) => f.id !== id) }) });
+              }} />
+          </div>
+          <div className="chips">
+            {dados.fichas.map((f) => <button key={f.id} className="chip" onClick={() => aplicarFicha(f.id)}>{f.nome}</button>)}
+          </div>
+        </section>
+      )}
 
       <section className="card">
         <label><span><Calendar size={14} /> Data</span>
@@ -107,6 +230,13 @@ export default function Treino({ dados, onSalvar, onAcademia, onRenomearAcademia
         </div>
         <button className="suave" onClick={() => setPopup('academia')}><Plus size={15} /> Cadastrar academia</button>
       </section>
+
+      {editar && (
+        <button className="campo duracao" onClick={() => setFichaPopup({ tipo: 'duracao' })}>
+          <span>Tempo de treino</span>
+          <strong>{form.duracao ? duracaoTexto(form.duracao) : 'Informar'} <Pencil size={14} /></strong>
+        </button>
+      )}
 
       <h2 className="titulo">O que vai treinar?</h2>
       <div className="tipos">
@@ -124,6 +254,7 @@ export default function Treino({ dados, onSalvar, onAcademia, onRenomearAcademia
             <strong className="nome">{e.nome}</strong>
             <button className="icone" aria-label={`Remover ${e.nome}`} onClick={() => remover('exercicios', i)}><Trash2 size={17} /></button>
           </div>
+          {batidos.some((r) => r.nome === e.nome) && <p className="recorde"><Trophy size={14} /> Novo recorde de carga!</p>}
           <div className="serie cabecalho"><span>Série</span><span>Reps</span><span>Carga (kg)</span><span /></div>
           {e.series.map((s, j) => (
             <div className="serie" key={j}>
@@ -172,6 +303,38 @@ export default function Treino({ dados, onSalvar, onAcademia, onRenomearAcademia
       ))}
       <button className="suave largo" onClick={() => mudar({ cardios: [...form.cardios, { tipo: 'Esteira', minutos: '', velocidade: '' }] })}><Plus size={15} /> Adicionar cardio</button>
 
+      {preenchido && !editar && (
+        <button className="suave largo ficha-nova" onClick={() => setFichaPopup({ tipo: 'nova' })}><BookmarkPlus size={15} /> Salvar como ficha</button>
+      )}
+
+      {fichaPopup?.tipo === 'finalizar' && (
+        <Popup numerico titulo="Finalizar: tempo de treino (min)" inicial={fichaPopup.minutos} onFechar={() => setFichaPopup(null)} onOk={finalizar} />
+      )}
+      {fichaPopup?.tipo === 'manual' && (
+        <Popup numerico titulo={`Tempo de treino em ${dataBR(form.data || hoje())} (min)`} inicial={form.duracao || ''} onFechar={() => setFichaPopup(null)} onOk={informarTempo} />
+      )}
+      {fichaPopup?.tipo === 'duracao' && (
+        <Popup numerico titulo="Tempo de treino (min)" inicial={form.duracao || ''} onFechar={() => setFichaPopup(null)} onOk={(v) => mudar({ duracao: minutosValidos(v) })} />
+      )}
+      {fichaPopup?.tipo === 'nova' && (
+        <Popup titulo="Nome da ficha" inicial={proximoNome(dados.fichas)} onFechar={() => setFichaPopup(null)} onOk={(nome) => {
+          if (!nome) return;
+          onConfig({ fichas: salvarFicha(dados.fichas, nome, form) });
+          setAviso(`Ficha "${nome}" salva.`);
+        }} />
+      )}
+      {fichaPopup?.tipo === 'renomear' && (
+        <Popup titulo="Nome da ficha" inicial={fichaPopup.ficha.nome} onFechar={() => setFichaPopup(null)} onOk={(nome) => {
+          if (nome) onConfig({ fichas: dados.fichas.map((f) => (f.id === fichaPopup.ficha.id ? { ...f, nome } : f)) });
+        }} />
+      )}
+      {fichaPopup?.tipo === 'meta' && (
+        <Popup numerico titulo="Treinos por semana (0 para tirar a meta)" inicial={meta || ''} onFechar={() => setFichaPopup(null)} onOk={(v) => onConfig({ metaSemanal: Math.min(7, Math.max(0, Math.round(numero(v)))) })} />
+      )}
+      {confirmar && (
+        <Confirmar titulo={confirmar.titulo} texto={confirmar.texto} acao={confirmar.acao} onConfirmar={confirmar.fazer} onFechar={() => setConfirmar(null)} />
+      )}
+
       {popup === 'academia' && (
         <Popup titulo="Nome da academia" onFechar={() => setPopup(null)} onOk={(nome) => { if (nome) { onAcademia(nome); mudar({ academia: nome }); } }} />
       )}
@@ -190,9 +353,9 @@ export default function Treino({ dados, onSalvar, onAcademia, onRenomearAcademia
         <Popup titulo="Nome do exercício" onFechar={() => setPopup(null)} onOk={adicionarExercicio} />
       )}
 
-      <div className={temConteudo ? 'salvar fixo' : 'salvar'}>
+      <div className={preenchido ? 'salvar fixo' : 'salvar'}>
         {aviso && <p className="aviso" role="status">{aviso}</p>}
-        <button className="principal" onClick={salvarTreino}><Check size={18} /> Salvar treino</button>
+        <button className="principal" onClick={() => salvarTreino()}><Check size={18} /> {editar ? 'Salvar alterações' : 'Salvar treino'}</button>
       </div>
     </>
   );

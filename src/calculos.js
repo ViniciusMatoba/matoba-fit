@@ -105,3 +105,26 @@ export function projetar(pontos, meta, referencia) {
   if (faltam > 730) return { status: 'distante', porSemana };
   return { status: 'ok', data: somarDias(referencia, faltam), porSemana };
 }
+
+export const maiorCarga = (series) => Math.max(0, ...series.map((s) => numero(s.carga)));
+
+// Exercícios que passaram da maior carga já registrada (o primeiro registro não conta).
+export function recordes(treinos, exercicios) {
+  return exercicios.flatMap((e) => {
+    const antes = historicoCarga(treinos, e.nome).map((p) => p.valor);
+    const carga = maiorCarga(e.series);
+    return antes.length && carga > Math.max(...antes) ? [{ nome: e.nome, carga }] : [];
+  });
+}
+
+export const duracaoTexto = (min) => {
+  const total = Math.round(min);
+  return total < 60 ? `${total}min` : `${Math.floor(total / 60)}h ${String(total % 60).padStart(2, '0')}min`;
+};
+
+// Minutos de treino somados por dia, em ordem cronológica.
+export function temposPorDia(treinos) {
+  const porData = {};
+  for (const t of treinos) if (t.duracao > 0) porData[t.data] = (porData[t.data] || 0) + t.duracao;
+  return Object.keys(porData).sort().map((data) => ({ data, valor: porData[data] }));
+}

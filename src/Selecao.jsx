@@ -38,16 +38,18 @@ function Folha({ titulo, opcoes, valor, onEscolher, novo, onNovo, onEditar, onEx
   );
 }
 
-export default function Selecao({ titulo, opcoes, valor, onEscolher, novo, onNovo, onEditar, onExcluir }) {
+export default function Selecao({ titulo, opcoes, valor, onEscolher, novo, onNovo, onEditar, onExcluir, rotulo }) {
   const [aberta, setAberta] = useState(false);
   const itens = opcoes.map((o) => (typeof o === 'string' ? { valor: o, texto: o } : o));
 
   return (
     <>
+      {rotulo ? <button type="button" className="link" aria-haspopup="dialog" onClick={() => setAberta(true)}>{rotulo}</button> : (
       <button type="button" className="selecao" aria-haspopup="dialog" aria-label={`${titulo}: ${itens.find((o) => o.valor === valor)?.texto ?? 'escolher'}`} onClick={() => setAberta(true)}>
         <span>{itens.find((o) => o.valor === valor)?.texto ?? 'Escolher'}</span>
         <ChevronDown size={18} />
       </button>
+      )}
       {aberta && <Folha titulo={titulo} opcoes={itens} valor={valor} onEscolher={onEscolher} novo={novo} onNovo={onNovo} onEditar={onEditar} onExcluir={onExcluir} onFechar={() => setAberta(false)} />}
     </>
   );

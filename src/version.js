@@ -2,6 +2,20 @@
 // mesma versão no package.json. O build gera o version.json a partir daqui.
 export const CHANGELOG = [
   {
+    version: '1.5.0',
+    date: '22/12/2026',
+    changes: [
+      'O treino em andamento fica guardado: fechar o app não apaga o que foi preenchido.',
+      'Dá para editar um treino já salvo, pelo Histórico.',
+      'Fichas de treino: salve um treino como ficha e abra com um toque, já com as últimas cargas.',
+      'Tempo de treino: toque em Iniciar ao chegar e em Finalizar ao sair. Conta mesmo com o app fechado.',
+      'Esqueceu de iniciar ou parar? O tempo pode ser informado ou corrigido à mão.',
+      'Meta semanal de treinos no quadro da semana.',
+      'Aviso de recorde de carga.',
+      'Medidas do corpo na aba Evolução, com gráfico e previsão.',
+    ],
+  },
+  {
     version: '1.4.0',
     date: '22/12/2026',
     changes: [

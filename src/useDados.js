@@ -19,11 +19,16 @@ export function useDadosLocais() {
     carregando: false,
     salvarTreino: (t) => gravar({
       ...dados,
-      treinos: [...dados.treinos, t],
-      academias: t.academia && !dados.academias.includes(t.academia) ? [...dados.academias, t.academia] : dados.academias,
+      // Um treino editado mantém o mesmo id e substitui o anterior.
+      treinos: [...dados.treinos.filter((x) => x.id !== t.id), t],
+      academias: t.academia && !dados.academias.includes(t.academia) && !dados.treinos.some((x) => x.id === t.id) ? [...dados.academias, t.academia] : dados.academias,
     }),
     excluirTreino: (id) => gravar({ ...dados, treinos: dados.treinos.filter((t) => t.id !== id) }),
     anotarPeso: (p) => gravar({ ...dados, pesos: [...dados.pesos.filter((x) => x.data !== p.data), p] }),
+    anotarMedida: (m) => gravar({
+      ...dados,
+      medidas: [...dados.medidas.filter((x) => x.data !== m.data), { ...dados.medidas.find((x) => x.data === m.data), ...m }],
+    }),
     mudarConfig: (parte) => gravar({ ...dados, ...parte }),
     apagarExemplos: () => gravar(semExemplos(dados)),
     renomearAcademia: (antigo, novo) => gravar({
@@ -45,6 +50,7 @@ export function useDadosNuvem(uid) {
   const [treinos, setTreinos] = useState(null);
   const [pesos, setPesos] = useState(null);
   const [ajustes, setAjustes] = useState(null);
+  const [medidas, setMedidas] = useState(null);
   const [erro, setErro] = useState('');
 
   useEffect(() => {
@@ -55,6 +61,7 @@ export function useDadosNuvem(uid) {
         return { ...t, id: d.id, exercicios: (t.exercicios || []).map(comSeries) };
       })), falha),
       onSnapshot(collection(db, 'fit', uid, 'pesos'), (s) => setPesos(s.docs.map((d) => d.data())), falha),
+      onSnapshot(collection(db, 'fit', uid, 'medidas'), (s) => setMedidas(s.docs.map((d) => d.data())), falha),
       onSnapshot(doc(db, 'fit', uid), (s) => setAjustes(s.data() || {}), falha),
     ];
     return () => paradas.forEach((parar) => parar());
@@ -71,15 +78,23 @@ export function useDadosNuvem(uid) {
       academias: ajustes?.academias || [],
       metas: ajustes?.metas || {},
       metaPeso: ajustes?.metaPeso || 0,
+      medidas: medidas || [],
+      metasMedidas: ajustes?.metasMedidas || {},
+      fichas: ajustes?.fichas || [],
+      metaSemanal: ajustes?.metaSemanal || 0,
     },
     erro,
-    carregando: !treinos || !pesos || !ajustes,
+    carregando: !treinos || !pesos || !ajustes || !medidas,
     salvarTreino: ({ id, ...t }) => {
+      const editado = (treinos || []).some((x) => x.id === id);
       gravar(setDoc(doc(db, 'fit', uid, 'treinos', id), t));
-      if (t.academia) mudarConfig({ academias: arrayUnion(t.academia) });
+      // Editar um treino antigo não traz de volta uma academia excluída.
+      if (t.academia && !editado) mudarConfig({ academias: arrayUnion(t.academia) });
     },
     excluirTreino: (id) => gravar(deleteDoc(doc(db, 'fit', uid, 'treinos', id))),
     anotarPeso: (p) => gravar(setDoc(doc(db, 'fit', uid, 'pesos', p.data), p)),
+    // merge: cada medida do dia entra sem apagar as outras.
+    anotarMedida: (m) => gravar(setDoc(doc(db, 'fit', uid, 'medidas', m.data), m, { merge: true })),
     mudarConfig,
     renomearAcademia: (antigo, novo) => {
       mudarConfig({ academias: renomearNaLista(ajustes?.academias || [], antigo, novo) });

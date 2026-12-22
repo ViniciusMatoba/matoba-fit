@@ -2,55 +2,13 @@ import { useState } from 'react';
 import { Pencil, Plus } from 'lucide-react';
 import Popup from './Popup.jsx';
 import Selecao from './Selecao.jsx';
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { historicoCarga, projetar, hoje, dataBR, numero } from './calculos';
+import { Grafico, Numeros, Projecao } from './Grafico.jsx';
+import Medidas from './Medidas.jsx';
+import { historicoCarga, hoje, numero, temposPorDia, semanaDe, duracaoTexto } from './calculos';
 
 const kg = (v) => `${v.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} kg`;
 
-function Grafico({ pontos, cor }) {
-  if (!pontos.length) return <p className="fraco">Sem registros ainda.</p>;
-  return (
-    <ResponsiveContainer width="100%" height={190}>
-      <AreaChart data={pontos} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
-        <defs>
-          <linearGradient id={`g${cor.slice(1)}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={cor} stopOpacity={0.35} />
-            <stop offset="100%" stopColor={cor} stopOpacity={0} />
-          </linearGradient>
-        </defs>
-        <CartesianGrid stroke="#2A2D4A" vertical={false} />
-        <XAxis axisLine={false} tickLine={false} minTickGap={16} dataKey="data" tickFormatter={(d) => dataBR(d).slice(0, 5)} stroke="#A1A5C1" fontSize={11} />
-        <YAxis axisLine={false} tickLine={false} domain={['dataMin - 2', 'dataMax + 2']} stroke="#A1A5C1" fontSize={11} tickFormatter={(v) => Math.round(v)} />
-        <Tooltip formatter={(v) => [kg(v), '']} separator="" labelFormatter={dataBR} contentStyle={{ background: '#141526', border: '1px solid #2A2D4A' }} />
-        <Area type="monotone" dataKey="valor" stroke={cor} strokeWidth={2} fill={`url(#g${cor.slice(1)})`} dot={{ r: 4, fill: cor, stroke: '#14152A', strokeWidth: 2 }} isAnimationActive={false} />
-      </AreaChart>
-    </ResponsiveContainer>
-  );
-}
-
-function Numeros({ pontos, melhor }) {
-  if (!pontos.length) return null;
-  const atual = pontos[pontos.length - 1].valor;
-  const diferenca = atual - pontos[0].valor;
-  const itens = [['Atual', kg(atual)], ...(melhor ? [['Recorde', kg(Math.max(...pontos.map((p) => p.valor)))]] : []), ['Desde o início', `${diferenca > 0 ? '+' : ''}${kg(diferenca)}`]];
-  return <div className="numeros">{itens.map(([rotulo, valor]) => <div key={rotulo}><span>{rotulo}</span><strong>{valor}</strong></div>)}</div>;
-}
-
-function Projecao({ pontos, meta }) {
-  const r = projetar(pontos, meta, hoje());
-  const ritmo = r.porSemana === undefined ? '' : ` (${r.porSemana > 0 ? '+' : ''}${kg(r.porSemana)} por semana)`;
-  const texto = {
-    'sem-meta': 'Defina uma meta para ver a previsão.',
-    'poucos-dados': 'Ainda sem dados suficientes: são precisos 4 registros em pelo menos 2 semanas.',
-    alcancada: 'Meta alcançada!',
-    'sem-avanco': `No ritmo atual não há avanço em direção à meta${ritmo}.`,
-    distante: `No ritmo atual a meta levaria mais de 2 anos${ritmo}.`,
-    ok: r.data && `No ritmo atual, você chega lá por volta de ${dataBR(r.data)}${ritmo}.`,
-  }[r.status];
-  return <p className="aviso">{texto}</p>;
-}
-
-export default function Evolucao({ dados, onPeso, onConfig }) {
+export default function Evolucao({ dados, onPeso, onMedida, onConfig }) {
   const nomes = [...new Set(dados.treinos.flatMap((t) => t.exercicios.map((e) => e.nome)))].sort();
   const [escolhido, setEscolhido] = useState('');
   const nome = nomes.includes(escolhido) ? escolhido : nomes[0] || '';
@@ -62,6 +20,10 @@ export default function Evolucao({ dados, onPeso, onConfig }) {
     const valor = numero(texto);
     if (valor > 0) onPeso({ data: hoje(), valor });
   };
+  const tempos = temposPorDia(dados.treinos);
+  const segunda = semanaDe(dados.treinos, hoje())[0].data;
+  const naSemana = tempos.filter((p) => p.data >= segunda).reduce((s, p) => s + p.valor, 0);
+  const media = tempos.reduce((s, p) => s + p.valor, 0) / (tempos.length || 1);
   const campo = (rotulo, valor, abrir) => (
     <button className="campo" onClick={abrir}>
       <span>{rotulo}</span>
@@ -71,6 +33,18 @@ export default function Evolucao({ dados, onPeso, onConfig }) {
 
   return (
     <>
+      <section className="card">
+        <h2>Tempo de treino</h2>
+        {tempos.length > 0 && (
+          <div className="numeros">
+            <div><span>Último</span><strong>{duracaoTexto(tempos[tempos.length - 1].valor)}</strong></div>
+            <div><span>Média por dia</span><strong>{duracaoTexto(media)}</strong></div>
+            <div><span>Esta semana</span><strong>{duracaoTexto(naSemana)}</strong></div>
+          </div>
+        )}
+        <Grafico pontos={tempos} cor="#38BDF8" formato={duracaoTexto} />
+      </section>
+
       <section className="card">
         <h2>Maior carga por exercício</h2>
         {nome ? (
@@ -92,6 +66,8 @@ export default function Evolucao({ dados, onPeso, onConfig }) {
         {campo('Meta de peso', dados.metaPeso, () => setPopup('metaPeso'))}
         <Projecao pontos={pesos} meta={dados.metaPeso} />
       </section>
+
+      <Medidas medidas={dados.medidas} metas={dados.metasMedidas} onMedida={onMedida} onConfig={onConfig} />
 
       {popup === 'carga' && <Popup numerico titulo={`Meta de carga em ${nome} (kg)`} inicial={dados.metas[nome] || ''} onFechar={() => setPopup(null)} onOk={(v) => onConfig({ metas: { ...dados.metas, [nome]: numero(v) } })} />}
       {popup === 'peso' && <Popup numerico titulo="Peso de hoje (kg)" onFechar={() => setPopup(null)} onOk={registrarPeso} />}

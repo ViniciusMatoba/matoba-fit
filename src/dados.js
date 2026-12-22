@@ -47,14 +47,16 @@ export function dadosExemplo() {
 
 const CHAVE = 'matoba-fit:v1';
 
+const comPadroes = (d) => ({ ...d, medidas: d.medidas || [], metasMedidas: d.metasMedidas || {}, fichas: d.fichas || [], metaSemanal: d.metaSemanal || 0 });
+
 export function carregar() {
   try {
     const salvo = JSON.parse(localStorage.getItem(CHAVE));
     if (salvo?.treinos) {
-      return { ...salvo, treinos: salvo.treinos.map((t) => ({ ...t, exercicios: t.exercicios.map(comSeries) })) };
+      return comPadroes({ ...salvo, treinos: salvo.treinos.map((t) => ({ ...t, exercicios: t.exercicios.map(comSeries) })) });
     }
   } catch { /* armazenamento indisponível ou corrompido */ }
-  return dadosExemplo();
+  return comPadroes(dadosExemplo());
 }
 
 export function salvar(dados) {
@@ -70,6 +72,7 @@ export function salvar(dados) {
 export function semExemplos(d) {
   const treinos = d.treinos.filter((t) => !t.exemplo);
   return {
+    ...d,
     treinos,
     pesos: d.pesos.filter((p) => !p.exemplo),
     academias: d.academias.filter((a) => a !== 'Academia Exemplo' || treinos.some((t) => t.academia === a)),
