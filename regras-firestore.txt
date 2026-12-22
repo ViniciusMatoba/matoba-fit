@@ -1,0 +1,10 @@
+Acrescentar ao firestore.rules do Matoba Finanças (é o único arquivo de regras do
+projeto Firebase), dentro de "match /databases/{database}/documents":
+
+    // Matoba Fit — cada pessoa só lê e grava os próprios treinos
+    match /fit/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+Publicar pelo Finanças com: firebase deploy --only firestore:rules
+NÃO criar firebase.json nem firestore.rules nesta pasta: sobrescreveria as regras do Finanças.
